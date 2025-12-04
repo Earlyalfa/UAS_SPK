@@ -4,29 +4,31 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.neighbors import KNeighborsClassifier
 import pickle
 
-# 1. Load dataset
+# ====== Load dataset ======
 df = pd.read_csv("child_data_rev.csv")
 
-# 2. Lihat kolom dan pilih fitur
-print(df.head())
+# Pastikan kolom Sex dalam format angka
+df['Sex'] = df['Sex'].map({"Male": 1, "Female": 0})
 
-# Kolom fitur dan target
-X = df[['Age', 'Height', 'Weight']]
-y = df['Status']  # <- gunakan kolom yang benar
+# Fitur dan target
+X = df[['Age', 'Height', 'Weight', 'Sex']]
+y = df['Status']
 
-# Encoding label
-le = LabelEncoder()
-y = le.fit_transform(y)
+# Encode class gizi
+label_encoder = LabelEncoder()
+y_encoded = label_encoder.fit_transform(y)
 
-# 3. Split dataset
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y_encoded, test_size=0.2, random_state=42
+)
 
-# 4. Model
+# Train model
 model = KNeighborsClassifier(n_neighbors=3)
 model.fit(X_train, y_train)
 
-# 5. Simpan model
+# Simpan model (FORMAT BENAR)
 with open("model.pkl", "wb") as f:
-    pickle.dump((model, le), f)
+    pickle.dump({"model": model, "encoder": label_encoder}, f)
 
-print("✅ Model berhasil disimpan")
+print("✅ MODEL TERSIMPAN! (model.pkl)")
